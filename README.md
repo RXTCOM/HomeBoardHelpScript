@@ -51,7 +51,7 @@ Verder blijven de logboeken klein, zodat de schijf niet volloopt.
 ### 2.2 Tip: een vast adres geven
 Handig, maar niet nodig. Open de instellingen van je router en zoek "DHCP-reservering" of "vast IP-adres". Geef het apparaat `homeboard` daar een vast adres, bijvoorbeeld `192.168.1.20`.
 
-Doe je dat niet en krijgt de server van de router een nieuw adres, dan vinden de apparaten hem zelf terug. De server meldt zich op het thuisnetwerk met een eigen willekeurig nummer (`SERVER_ID` in `.env`, ook in elke back-up). Een Android-tablet die de server een paar minuten niet bereikt, vindt hem op het netwerk en stapt alleen over als het nummer, de organisatie, de bucket en de gezinssleutel kloppen. Op een iPhone of iPad, of bij een server zonder nummer, kiest een ouder **Server opnieuw zoeken** in Ouders → Server.
+Doe je dat niet en krijgt de server van de router een nieuw adres, dan vinden de apparaten hem zelf terug. De server meldt zich op het thuisnetwerk met een eigen willekeurig nummer (`SERVER_ID` in `.env`, ook in elke back-up). Een Android-tablet die de server een paar minuten niet bereikt, vindt hem op het netwerk en stapt alleen over als het nummer, de organisatie, de bucket en de gezinssleutel kloppen. Op een iPhone of iPad, of bij een server zonder nummer, kiest een ouder **Server opnieuw zoeken** in Ouders → Synchronisatie.
 
 Het nummer voorkomt dat een apparaat twee servers door elkaar haalt, bijvoorbeeld bij de buren of een tweede installatie. Het is geen beveiliging, want iedereen op je netwerk kan het zien. Voordat er iets naartoe gaat, controleert de app met de gezinssleutel of een gevonden server echt de jouwe is.
 
@@ -71,7 +71,7 @@ wget -qO SHA256SUMS https://github.com/RXTCOM/HomeBoardHelpScript/releases/lates
 sha256sum -c SHA256SUMS && tar -xzf homeboard-server.tar.gz && sudo ./install.sh
 ```
 
-`sha256sum -c` controleert eerst of het pakket precies is wat RXTCOM heeft gepubliceerd. Klopt het niet, dan stopt de regel en wordt er niets geïnstalleerd. Meld het dan via het contactformulier op home-board.nl.
+`sha256sum -c` controleert eerst of het pakket precies is wat RXTCOM heeft gepubliceerd. Klopt het niet, dan stopt de regel en wordt er niets geïnstalleerd. Meld dat via het contactformulier op home-board.nl.
 
 Het script doet de rest:
 - Docker en InfluxDB 2 installeren
