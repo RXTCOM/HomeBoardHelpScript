@@ -2,11 +2,11 @@
 
 Met een eigen server bewaart Home Board alles bij jou thuis: taken, sterren, zakgeld, foto's als bewijs en het weekmenu. Alle apparaten van het gezin delen zo één bord, en ouders krijgen meldingen op hun telefoon.
 
-Met deze handleiding zet je een **InfluxDB 2**-database op een **Raspberry Pi** of een **NAS**. Het werk zit vooral in de eerste keer instellen. Daarna houdt de server zichzelf bij:
+Met deze handleiding zet je een **InfluxDB 2**-database op een **Raspberry Pi** of een **NAS**. Het werk zit vooral in de eerste keer instellen. Daarna onderhoudt de server zichzelf:
 
 | Wat | Wanneer | Wat er gebeurt |
 |---|---|---|
-| Controle | elke 10 minuten | Ligt de database eruit of reageert hij niet meer, dan start de server hem opnieuw. Ook als de schijf bijna vol raakt, merkt hij dat. |
+| Controle | elke 10 minuten | Ligt de database eruit of reageert hij niet meer, dan start de server hem opnieuw. Hij merkt het ook als de schijf bijna vol raakt. |
 | Back-up | elke nacht | Maakt een volledige back-up en bewaart de laatste 14. Als je wilt, zet hij er ook een kopie van op een USB-schijf of NAS. |
 | Database bijwerken | elke zondagnacht | Maakt eerst een back-up en installeert dan de nieuwste InfluxDB 2.x. Start die niet goed op, dan gaat hij vanzelf terug naar de vorige versie, met de gegevens van vlak voor de update. |
 | Systeem bijwerken | elke dag | Installeert beveiligings- en Docker-updates. Moet het systeem daarvoor opnieuw starten, dan doet het dat om 04:00. *(Raspberry Pi; een NAS werkt zichzelf bij via de eigen instellingen)* |
@@ -49,11 +49,11 @@ Verder blijven de logboeken klein, zodat de schijf niet volloopt.
 4. Schrijf de schijf, sluit hem aan op de Pi en zet de Pi aan. Wacht een paar minuten.
 
 ### 2.2 Tip: een vast adres geven
-Handig, maar niet meer nodig. Open de instellingen van je router en zoek "DHCP-reservering" of "vast IP-adres". Geef het apparaat `homeboard` daar een vast adres, bijvoorbeeld `192.168.1.20`.
+Handig, maar niet nodig. Open de instellingen van je router en zoek "DHCP-reservering" of "vast IP-adres". Geef het apparaat `homeboard` daar een vast adres, bijvoorbeeld `192.168.1.20`.
 
 Doe je dat niet en krijgt de server van de router een nieuw adres, dan vinden de apparaten hem zelf terug. De server meldt zich op het thuisnetwerk met een eigen willekeurig nummer (`SERVER_ID` in `.env`, ook in elke back-up). Een Android-tablet die de server een paar minuten niet bereikt, vindt hem op het netwerk en stapt alleen over als het nummer, de organisatie, de bucket en de gezinssleutel kloppen. Op een iPhone of iPad, of bij een server zonder nummer, kiest een ouder **Server opnieuw zoeken** in Ouders → Server.
 
-Eerlijk gezegd: het nummer voorkomt dat een apparaat twee servers door elkaar haalt, bijvoorbeeld bij de buren of een tweede installatie. Het is geen beveiliging, want iedereen op je netwerk kan het zien. Dat een gevonden server echt de jouwe is, controleert de app met de gezinssleutel voordat er iets naartoe gaat.
+Het nummer voorkomt dat een apparaat twee servers door elkaar haalt, bijvoorbeeld bij de buren of een tweede installatie. Het is geen beveiliging, want iedereen op je netwerk kan het zien. Voordat er iets naartoe gaat, controleert de app met de gezinssleutel of een gevonden server echt de jouwe is.
 
 ### 2.3 Home Board-server installeren
 Log vanaf je computer in op de Pi. Op Windows gaat dat met PowerShell, op Mac met Terminal:
@@ -71,7 +71,7 @@ wget -qO SHA256SUMS https://github.com/RXTCOM/HomeBoardHelpScript/releases/lates
 sha256sum -c SHA256SUMS && tar -xzf homeboard-server.tar.gz && sudo ./install.sh
 ```
 
-`sha256sum -c` controleert eerst of het pakket precies is wat wij hebben gepubliceerd. Klopt het niet, dan stopt de regel en wordt er niets geïnstalleerd; laat het ons dan weten.
+`sha256sum -c` controleert eerst of het pakket precies is wat RXTCOM heeft gepubliceerd. Klopt het niet, dan stopt de regel en wordt er niets geïnstalleerd. Meld het dan via het contactformulier op home-board.nl.
 
 Het script doet de rest:
 - Docker en InfluxDB 2 installeren
@@ -108,7 +108,7 @@ Ga verder met [4. De app koppelen](#4-de-app-koppelen).
    | Home Board back-up | dagelijks om 03:15 | `/volume1/docker/homeboard/onderhoud.sh backup` |
    | Home Board update | wekelijks, zondag 04:30 | `/volume1/docker/homeboard/onderhoud.sh update` |
 
-6. Zet onder **Configuratiescherm → Bijwerken en herstellen** het automatisch installeren van belangrijke DSM-updates aan.
+6. Ga naar **Configuratiescherm → Bijwerken en herstellen** en laat belangrijke DSM-updates automatisch installeren.
 7. Zet SSH daarna gerust weer uit.
 
 ### 3.2 QNAP
@@ -135,24 +135,24 @@ Ga verder met [4. De app koppelen](#4-de-app-koppelen).
 
 ## 4. De app koppelen
 
-1. Open Home Board op de **tablet aan de muur** en kies bij de eerste start **Met mijn eigen server** → **📷 QR-code scannen**.
+1. Open Home Board op de **tablet aan de muur** en kies bij de eerste start **Eigen server instellen** → **📷 QR-code scannen**.
 2. Scan de QR-code die het installatiescript liet zien. Daarmee krijgt het gezinsbord ook het **beheer**: het kan apparaten toevoegen en ontkoppelen.
 
    Kun je niet scannen? Kopieer dan de koppelcode, de regel die begint met `{"kb":1`, en plak hem in het veld **Serveradres**.
-3. Telefoons van ouders en tablets van kinderen voeg je daarna toe vanuit de app: **Ouders → Apparaat toevoegen**. Kies wie het apparaat gebruikt, geef het een naam en tik op **QR-code maken**. Elk apparaat krijgt zo een eigen toegang.
+3. Telefoons van ouders en tablets van kinderen voeg je daarna toe vanuit de app: **Ouders → Synchronisatie → Apparaat toevoegen**. Kies wie het apparaat gebruikt, geef het een naam en tik op **QR-code maken**. Elk apparaat krijgt zo een eigen toegang.
 
 ### Apparaat kwijt of gestolen?
-Open **Ouders → Apparaten** op het gezinsbord of de telefoon van een ouder en tik bij het apparaat op **Ontkoppelen**. Het kan dan meteen niet meer bij het bord en wist de gegevens van het gezin zodra het weer verbinding zoekt.
+Open **Ouders → Synchronisatie** op het gezinsbord of de telefoon van een ouder en tik bij het apparaat op **Ontkoppelen**. Het kan dan meteen niet meer bij het bord en wist de gegevens van het gezin zodra het weer verbinding zoekt.
 
-Apparaten die je vóór app-versie 1.44 koppelde, delen één toegang en staan bij **Gedeelde toegang**. Die kun je niet los ontkoppelen. Koppel ze één voor één opnieuw via **Apparaat toevoegen**, en trek daarna onderaan **Gedeelde toegang** in.
+Apparaten die je vóór app-versie 1.44 koppelde, delen één toegang en staan bij **Gedeelde toegang**. Die kun je niet los ontkoppelen. Koppel ze één voor één opnieuw via **Apparaat toevoegen** en trek daarna onderaan **Gedeelde toegang** in.
 
-> Had je de server al vóór scriptversie 1.2? Download de nieuwe versie zoals in stap 2.3 en voer `sudo ./install.sh` opnieuw uit. Het maakt dan alleen het beheertoken aan en toont een nieuwe QR-code. Scan die op het gezinsbord via **Ouders → Server → Serververbinding wijzigen**. Je gegevens blijven gewoon staan.
+> Had je de server al vóór scriptversie 1.2? Download de nieuwe versie zoals in stap 2.3 en voer `sudo ./install.sh` opnieuw uit. Het maakt dan alleen het beheertoken aan en toont een nieuwe QR-code. Scan die op het gezinsbord via **Ouders → Synchronisatie → Serververbinding wijzigen**. Je gegevens blijven staan.
 
-Geen QR-code bij de hand? Bij de eerste start zoekt de app zelf naar de server op het netwerk thuis (vanaf app-versie 1.23). Hij vult dan het adres, de organisatie en de bucket in. Alleen het token vul je nog zelf in: dat staat in de koppelcode, en `sudo ./onderhoud.sh koppelcode` laat die opnieuw zien.
+Zonder QR-code kan het ook: bij de eerste start zoekt de app zelf naar de server op het netwerk thuis (vanaf app-versie 1.23). Hij vult dan het adres, de organisatie en de bucket in. Alleen het token vul je nog zelf in: dat staat in de koppelcode, en `sudo ./onderhoud.sh koppelcode` laat die opnieuw zien.
 
-Gebruikte je de app al zonder server? Kies dan in de app **Ouders → Instellingen → Overstappen naar eigen server** (bij Opslag) en scan dezelfde code. Alles wat je al had, gaat mee naar de server.
+Gebruikte je de app al zonder server? Kies dan in de app **Ouders → Synchronisatie → Overstappen naar eigen server** en scan dezelfde code. Alles wat je al had, gaat mee naar de server.
 
-De QR-code later nog eens nodig? Voer dan uit:
+Zo zie je de QR-code later opnieuw:
 ```
 sudo ~/homeboard/onderhoud.sh koppelcode
 ```
@@ -176,7 +176,7 @@ Je krijgt dan ook een e-mail als de stroom of het internet thuis langere tijd ui
 ## 6. Back-ups
 
 - Elke nacht komt er een back-up in de map `backups/`. Daarin zit ook het bestand `.env` met de tokens. **Bewaar de back-ups dus net zo zorgvuldig als een wachtwoord.**
-- Een tweede kopie buiten de Pi is verstandig: valt de SSD uit, dan ben je anders ook je back-ups kwijt. Zet een USB-stick of een gedeelde map van de NAS in `.env`:
+- Een tweede kopie buiten de Pi is verstandig: valt de SSD uit, dan ben je anders ook je back-ups kwijt. Zet het pad naar een USB-stick of een gedeelde map van de NAS in `.env`:
   ```
   BACKUP_COPY_TO=/mnt/usb/homeboard-backups
   ```
@@ -199,7 +199,7 @@ Alle tokens komen dan terug, ook het servernummer. Tablets en telefoons blijven 
 ## 7. Wat je beter niet doet
 
 - **Het token van de app niet met de hand vervangen of verwijderen.** Dan kan geen enkel apparaat meer bij het bord. Een kwijtgeraakt apparaat ontkoppel je in de app.
-- **Niet overstappen op InfluxDB 3.** Versie 3 werkt niet met de taal die Home Board gebruikt (Flux). Het update-script blijft daarom bewust bij versie 2.
+- **Niet overstappen op InfluxDB 3.** Versie 3 werkt niet met de taal die Home Board gebruikt (Flux). Het updatescript blijft daarom bewust bij versie 2.
 - **Geen bewaartermijn instellen op de bucket.** Instellingen en gespaard zakgeld moeten altijd bewaard blijven.
 - **Poort 8086 niet openzetten naar internet.** Dan kan iedereen op internet proberen bij je gegevens te komen.
 
@@ -213,13 +213,13 @@ Voer deze uit vanuit de map van de server, bijvoorbeeld `~/homeboard`:
 |---|---|
 | `sudo ./onderhoud.sh status` | Toont of alles draait, de versie, de laatste back-up, de vrije ruimte en de laatste meldingen. |
 | `sudo ./onderhoud.sh koppelcode` | Toont de QR-code en koppelcode opnieuw. |
-| `sudo ./onderhoud.sh backup` | Maakt nu meteen een backup. |
+| `sudo ./onderhoud.sh backup` | Maakt nu meteen een back-up. |
 | `sudo ./onderhoud.sh update` | Werkt InfluxDB nu meteen bij. |
 | `docker logs homeboard-influxdb` | Toont het logboek van de database. |
 
 **De app zegt "De server is niet bereikbaar"**
 - Staat de Pi of NAS aan? Kijk met `status`.
-- Heeft de server een nieuw adres? Een Android-tablet vindt hem na een paar minuten zelf terug. Anders: Ouders → Server → **Server opnieuw zoeken** (zie stap 2.2).
+- Heeft de server een nieuw adres? Een Android-tablet vindt hem na een paar minuten zelf terug. Anders: Ouders → Synchronisatie → **Server opnieuw zoeken** (zie stap 2.2).
 - Ben je buitenshuis? De server is alleen bereikbaar op het netwerk thuis.
 
 **De app zegt "De server weigert het token"**
@@ -233,10 +233,10 @@ Voer deze uit vanuit de map van de server, bijvoorbeeld `~/homeboard`:
 
 ## 9. Je hebt al een InfluxDB 2
 
-Draait er bij jou al een InfluxDB 2-server, bijvoorbeeld in Docker, op je NAS of in InfluxDB Cloud? Dan kan Home Board die gewoon gebruiken. Je maakt alleen een extra bucket en een token aan. Het installatiescript uit deze handleiding heb je dan niet nodig.
+Draait er bij jou al een InfluxDB 2-server, bijvoorbeeld in Docker, op je NAS of in InfluxDB Cloud? Dan kan Home Board die gebruiken. Je maakt alleen een extra bucket en een token aan. Het installatiescript uit deze handleiding heb je dan niet nodig.
 
 ### 9.1 Bucket en token maken
-In de webpagina van InfluxDB, meestal `http://<adres>:8086`:
+Op de webpagina van InfluxDB, meestal `http://<adres>:8086`:
 
 1. Ga naar **Load Data → Buckets → Create Bucket**.
    - Noem de bucket bijvoorbeeld `homeboard`.
@@ -252,7 +252,7 @@ influx bucket list --name homeboard        # noteer het ID
 influx auth create --org <jouw-organisatie> --read-bucket <ID> --write-bucket <ID> --description "Home Board app"
 ```
 
-Gebruik voor Home Board niet je beheerderstoken. Het token hierboven kan alleen bij de bucket van Home Board, niet bij je andere gegevens.
+Gebruik voor Home Board niet het beheerderstoken van InfluxDB zelf. Het token hierboven kan alleen bij de bucket van Home Board, niet bij je andere gegevens.
 
 ### 9.2 De app koppelen
 1. Open Home Board op de tablet aan de muur en vul de velden in:
@@ -282,16 +282,16 @@ Om vanuit de app apparaten toe te voegen en te ontkoppelen, heeft het gezinsbord
    ```
    {"kb":1,"u":"http://192.168.1.10:8086","o":"<organisatie>","b":"homeboard","t":"<app-token>","m":"<beheertoken>","r":"board"}
    ```
-4. **Op het gezinsbord:** kies **Ouders → Server → Serververbinding wijzigen** en plak de regel in het veld **Serveradres**. De app test de verbinding, slaat alles op en start opnieuw. Je gegevens blijven gewoon staan.
-5. Voeg daarna telefoons en tablets toe via **Ouders → Apparaat toevoegen**. Elk apparaat krijgt een eigen toegang, die je bij **Ouders → Apparaten** kunt ontkoppelen. Apparaten die al gekoppeld waren, staan bij **Gedeelde toegang**: koppel ze opnieuw en trek daarna de gedeelde toegang in.
+4. **Op het gezinsbord:** kies **Ouders → Synchronisatie → Serververbinding wijzigen** en plak de regel in het veld **Serveradres**. De app test de verbinding, slaat alles op en start opnieuw. Je gegevens blijven staan.
+5. Voeg daarna telefoons en tablets toe via **Ouders → Synchronisatie → Apparaat toevoegen**. Elk apparaat krijgt een eigen toegang. Zo kun je het bij **Ouders → Synchronisatie** los ontkoppelen. Apparaten die al gekoppeld waren, staan bij **Gedeelde toegang**: koppel ze opnieuw en trek daarna de gedeelde toegang in.
 
 ### 9.4 Waar je zelf op let
 - Het automatische onderhoud uit deze handleiding geldt niet voor je eigen server. Neem de bucket mee in de back-ups die je al maakt.
-- Bij een eigen back-up en restore blijven de tokens gewoon bewaard.
+- Als je zelf een back-up maakt en terugzet, blijven de tokens bewaard.
 - Het moet InfluxDB **2.x** zijn, of InfluxDB Cloud met Flux. InfluxDB 1.x en InfluxDB 3 werken niet. Let op: de InfluxDB-add-on van Home Assistant is versie 1.8 en werkt dus niet.
 - Gebruik `influxdb:2`, niet `latest`. Die tag wijst sinds september 2026 naar InfluxDB 3.
-- Houd InfluxDB 2 bij. Alleen de twee nieuwste versies (nu 2.9 en 2.8) krijgen beveiligingsupdates. Draait je server een oudere versie, dan meldt de app dat bij **Ouders → Server**.
-- Meerdere gezinnen op één server? Geef elk gezin een eigen bucket met een eigen token. Ze kunnen dan niet bij elkaars gegevens.
+- Werk InfluxDB 2 regelmatig bij. Alleen de twee nieuwste versies (nu 2.9 en 2.8) krijgen beveiligingsupdates. Draait je server een oudere versie, dan meldt de app dat bij **Ouders → Synchronisatie**.
+- Staan er meerdere gezinnen op één server, geef dan elk gezin een eigen bucket met een eigen token. Ze kunnen dan niet bij elkaars gegevens.
 
 ### 9.5 Zelf al een InfluxDB 2 in Docker?
 Werk je zelf bij naar de nieuwste 2.x, bijvoorbeeld van 2.7 naar 2.9? Doe dan eerst dit.
@@ -309,7 +309,7 @@ docker run --rm -v <volume>:/d -v "$PWD":/b alpine tar czf /b/influxdb-voor-upda
 docker start <container>
 ```
 
-**Stap 3. Bewaar je tokens.** Vanaf 2.9 bewaart InfluxDB tokens versleuteld, en daarna kun je ze niet meer bekijken:
+**Stap 3. Bewaar je tokens.** Vanaf 2.9 bewaart InfluxDB tokens versleuteld. Na de update kun je ze niet meer bekijken:
 ```
 docker exec <container> influx auth list > tokens-voor-update.txt
 ```
@@ -328,7 +328,7 @@ Heb je de kant-en-klare Home Board-server gekocht? Dan staat dit script er al op
 - Kies in de app **Home Board-server koppelen**. Scan daarna de koppelkaart, of vul de code in.
 - De app vindt de server op het netwerk thuis en stuurt de code. Tot dat moment heeft de server nog geen wachtwoorden of tokens; hij wacht alleen op die code (`claim.py`).
 - Pas als de code klopt, richt de server zich in. Hij maakt dan zelf alle wachtwoorden en tokens. Dat duurt een paar minuten.
-- Voordat hij wachtwoorden en tokens maakt, sluit de server elke toegang af die er al was: root en andere gebruikers gaan op slot, en alle SSH-sleutels gaan weg.
+- Voordat de server wachtwoorden en tokens maakt, sluit hij elke toegang af die er al was: root en andere gebruikers gaan op slot, en alle SSH-sleutels gaan weg.
 - Het gezin krijgt een eigen login: gebruiker `homeboard`, met een wachtwoord dat de server op dat moment zelf maakt. De app toont het één keer. Bewaar het goed, bijvoorbeeld in een wachtwoordmanager. Inloggen kan met een scherm en toetsenbord, of op het netwerk thuis met `ssh homeboard@<adres>`. Na het inloggen werken alle commando's uit stap 8 met `sudo`.
 - Daarna neemt de database het over. De code van de kaart werkt dan niet meer.
 - Een verkeerde code kost een seconde. Zo is de code van 8 tekens niet te raden, en kan niemand het koppelen blokkeren.
@@ -337,8 +337,8 @@ Vanaf dat moment is het een gewone server, zoals in de rest van deze handleiding
 
 **Waar je zelf op let**
 - Wie de server in handen heeft, kan erbij, bijvoorbeeld met een USB-stick. Bewaar hem daarom thuis, net als je router.
-- Koppel de server op je eigen thuisnetwerk, zonder vreemden op je wifi. Iemand op hetzelfde netwerk die zich op dat moment voordoet als de server, zou de code kunnen onderscheppen. De app controleert wel dat de koppelcode van hetzelfde adres komt als de server die hij vond.
-- Je vertrouwt de software van RXTCOM, net als bij de app. Die staat openbaar in deze repository.
+- Koppel de server op je eigen thuisnetwerk, zonder vreemden op je wifi. Iemand op hetzelfde netwerk die zich op dat moment voordoet als de server, zou de code kunnen onderscheppen. De app controleert wel of de koppelcode van hetzelfde adres komt als de server die hij vond.
+- Je vertrouwt de software van RXTCOM, net als bij de app. De code van deze server staat openbaar op GitHub.
 
 ---
 
